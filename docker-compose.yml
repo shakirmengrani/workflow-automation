@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres
+    environment: 
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "adminpass123"
+      POSTGRES_DB: "stockflow"
+    networks:
+      - supabase
+  oauth-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy
+    env_file:
+      - .env
+    depends_on:
+      - stockflow
+    networks:
+      - supabase
+  stockflow:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm install && npx nodemon src/index.ts --watch src"
+    volumes:
+      - "./stockflow:/app"
+    env_file:
+      - .env
+    depends_on:
+      - db
+    networks:
+      - supabase
+
+  # Temporary
+  workflow:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    command: sh -c "npm install && npx nodemon src/app.ts --watch src"
+    volumes:
+      - "./temporal:/app"
+    env_file:
+      - .env
+    networks:
+      - supabase
+      
+  traefik:
+    image: traefik:v3.6.9
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    volumes:
+      - "./config/traefik/traefik.yml:/etc/traefik/traefik.yml:ro"
+    networks:
+      - supabase
+  admin:
+    image: dpage/pgadmin4:latest
+    env_file:
+      - .env
+    ports:
+      - "8084:80"
+    depends_on:
+      - db
+    networks:
+      - supabase
+  
+  n8n:
+    image: n8nio/n8n
+    env_file:
+      - .env
+    volumes:
+      - ./n8n:/home/node/.n8n
+    networks:
+      - supabase    
+  
+  temporal:
+    image: temporalio/temporal
+    command: server start-dev --ip "0.0.0.0" --ui-public-path "/temporal"
+    networks:
+      - supabase
+
+networks:
+  supabase:
+    driver: bridge

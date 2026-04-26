@@ -1,0 +1,28 @@
+name: generateQuotationItems
+version: 1
+
+params:
+  quotationId: string
+  items:
+    - productId: string
+      quantity: number
+      unitPrice: number
+
+steps:
+  - name: quotationItems
+    type: call
+    function: generateList
+    with:
+      items: "{{params.items}}"          # pass all items at once
+      fieldMap:
+        productId: productId             # copy field
+        quantity: quantity               # copy field
+        unitPrice: unitPrice             # copy field
+        netAmount:
+          calc: "quantity * unitPrice"   # safe numeric expression
+        totalAmount:
+          calc: "quantity * unitPrice + (quantity * unitPrice)"  # or add tax if needed
+        quotationId:
+          value: "{{params.quotationId}}"  # assign quotationId to each item
+
+return: "{{steps.quotationItems}}"

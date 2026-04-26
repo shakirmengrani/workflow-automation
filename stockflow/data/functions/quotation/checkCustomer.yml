@@ -1,0 +1,56 @@
+name: checkCustomer
+version: 1
+
+params:
+  email: 
+    type: string
+    required: true
+  name:
+    type: string
+    required: true
+  phone:
+    type: string
+    required: true
+  address:
+    type: string
+
+steps:
+  - name: existingCustomer
+    type: query
+    with:
+      collection: customers
+      projection:
+        id: 1
+        name: 1
+        email: 1
+        createdAt: 1
+      filter:
+        or:
+          - eq:
+              - email
+              - "{{params.email}}"
+          - eq:
+              - name
+              - "{{params.name}}"
+
+  - name: ifNotThenCreateCustomer
+    type: condition
+    if:
+      lte:
+        - "{{steps.existingCustomer.length}}"
+        - 0
+    then:
+      - name: newCustomer
+        type: reference
+        file: quotation/createCustomerWithUUID
+        with:
+          name: "{{params.name}}"
+          email: "{{params.email}}"
+          phone: "{{params.phone}}"
+          address: "{{params.address}}"
+    else:
+      - name: newCustomer
+        type: map
+        template: "{{steps.existingCustomer[0]}}"
+
+return: "{{steps.newCustomer}}"

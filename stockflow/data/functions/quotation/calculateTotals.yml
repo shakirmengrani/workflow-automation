@@ -1,0 +1,21 @@
+name: calculateTotals
+version: 1
+
+params:
+  items:
+    - netAmount: number
+      totalAmount: number
+
+steps:
+  - name: totals
+    type: call
+    function: aggregate
+    with:
+      items: "{{params.items}}"
+      operations:
+        subtotal: "sum(netAmount)"
+        totalAmount: "sum(totalAmount)"
+        maxNet: "max(netAmount)"
+        totalItems: "count(quantity)"
+
+return: "{{steps.totals}}"

@@ -1,0 +1,33 @@
+name: createQuotation
+version: 1
+
+params:
+  quotationNo: string
+  customerId: string
+  customerName: string
+  date: string
+  validUntil: string
+  notes: string
+
+steps:
+  - name: quotationId
+    type: call
+    function: uuid
+
+  - name: createdAt
+    type: call
+    function: now
+
+  - name: quotation
+    type: map
+    template:
+      id: "{{steps.quotationId}}"
+      quotationNo: "{{params.quotationNo}}"
+      customerId: "{{params.customerId}}"
+      customerName: "{{params.customerName}}"
+      date: "{{params.date}}"
+      validUntil: "{{params.validUntil}}"
+      notes: "{{params.notes}}"
+      createdAt: "{{steps.createdAt}}"
+
+return: "{{steps.quotation}}"

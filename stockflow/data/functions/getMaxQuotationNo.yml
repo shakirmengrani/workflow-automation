@@ -1,0 +1,28 @@
+name: getMaxQuotationNo
+version: 1
+
+steps:
+  - name: summarized
+    type: query
+    with:
+      collection: quotations
+      groupBy:
+        - customerId
+      aggregate:
+        totalAmount:
+          fn: sum
+          field: totalAmount
+        quotationCount:
+          fn: count
+          field: id
+      having:
+        gt: 
+          - totalAmount
+          - 10000
+      query:
+        sort: totalAmount:-1
+        limit: 10
+
+return:
+  "{{steps.summarized}}"
+        

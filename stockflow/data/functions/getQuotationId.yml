@@ -1,0 +1,49 @@
+name: getQuotationId
+version: 1
+
+params:
+  quotationId: string
+
+steps:
+  - name: quotation
+    type: query
+    with:
+      collection: quotations
+      method: find
+      filter:
+        eq:
+          - id
+          - "{{params.quotationId}}"
+      projection:
+        id: 1
+        quotationNo: 1
+        customerId: 1
+        date: 1
+        validUntil: 1
+        notes: 1
+        totalAmount: 1
+      populate:
+        - type: inner
+          collection: customers
+          on:
+            localField: customerId
+            foreignField: id
+          projection:
+            id: 1
+            name: 1
+        - type: inner
+          collection: quotationItems
+          on: 
+            localField: id
+            foreignField: quotationId
+          projection:
+            id: 1
+            productId: 1
+            quantity: 1
+            unitPrice: 1
+            netAmount: 1
+            totalAmount: 1
+            quotationId: 1
+
+return:
+  quotation: "{{steps.quotation[0]}}"

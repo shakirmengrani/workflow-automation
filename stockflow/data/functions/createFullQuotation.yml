@@ -1,0 +1,117 @@
+name: createFullQuotation
+version: 1
+skill: true
+title: "Create quotation"
+
+params:
+  customer:
+    type: object
+    required: true
+    properties:
+      email:
+        type: string
+        required: true
+      name:
+        type: string
+        required: true
+      phone:
+        type: string
+        required: true
+      address:
+        type: string
+
+  quotation:
+    type: object
+    required: true
+    properties:
+      quotationNo:
+        type: string
+        required: true
+      date:
+        type: string
+        required: true
+      validUntil:
+        type: string
+        required: true
+      notes:
+        type: string
+        default: ""
+
+  items:
+    type: array
+    required: true
+    items:
+      type: object
+      properties:
+        productId:
+          type: string
+          required: true
+        quantity:
+          type: number
+          required: true
+          default: 1
+        unitPrice:
+          type: number
+          required: true
+
+steps:
+  - name: customer
+    type: reference
+    file: quotation/checkCustomer
+    with:
+      name: "{{params.customer.name}}"
+      email: "{{params.customer.email}}"
+      phone: "{{params.customer.phone}}"
+      address: "{{params.customer.address}}"
+
+  - name: quotation
+    type: reference
+    file: quotation/createQuotation
+    with:
+      quotationNo: "{{params.quotation.quotationNo}}"
+      customerId: "{{steps.customer.id}}"
+      customerName: "{{steps.customer.name}}"
+      date: "{{params.quotation.date}}"
+      validUntil: "{{params.quotation.validUntil}}"
+      notes: "{{params.quotation.notes}}"
+
+  - name: items
+    type: reference
+    file: quotation/generateQuotationItems
+    with:
+      quotationId: "{{steps.quotation.id}}"
+      items: "{{params.items}}"
+
+  - name: totals
+    type: reference
+    file: quotation/calculateTotals
+    with:
+      items: "{{steps.items}}"
+
+  # ================= EDIT / TRANSFORM FIELDS =================
+  - name: editQuotationFields
+    type: editField
+    with:
+      object: "{{steps.quotation}}"
+      fields:
+        subtotal: "{{steps.totals.subtotal}}"
+        totalAmount: "{{steps.totals.totalAmount}}"
+
+  # ================= PERSIST ALL =================
+  - name: persistAll
+    type: persist
+    actions:
+      - mode: upsert
+        collection: customers
+        document: "{{steps.customer}}"
+      - mode: insert
+        collection: quotations
+        document: "{{steps.editQuotationFields}}"
+      - mode: insert
+        collection: quotationItems
+        document: "{{steps.items}}"
+
+return:
+  customer: "{{steps.customer}}"
+  quotation: "{{steps.editQuotationFields}}"
+  items: "{{steps.items}}"

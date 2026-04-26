@@ -1,0 +1,35 @@
+name: createCustomer
+version: 1
+skill: true
+title: "Check and create new customer"
+temporal: true
+
+params:
+  email: 
+    type: string
+    required: true
+  name:
+    type: string
+    required: true
+  phone:
+    type: string
+    required: true
+  address:
+    type: string
+
+steps:
+  - name: registerCustomer
+    type: reference
+    file: quotation/checkCustomer
+    with:
+      name: "{{params.name}}"
+      email: "{{params.email}}"
+      phone: "{{params.phone}}"
+      address: "{{params.address}}"
+  - name: persistCustomer
+    type: persist
+    actions:
+      - mode: upsert
+        collection: customers
+        document: "{{steps.registerCustomer}}"
+return: "{{steps.registerCustomer}}"
