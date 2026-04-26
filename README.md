@@ -1,6 +1,6 @@
-# Stockflow
+# Workflow automation
 
-Stockflow is a comprehensive YAML-first backend runtime platform that combines workflow orchestration, API execution, and business process management. It provides a secure, controlled environment for executing business logic defined in YAML files.
+Workflow automation is a comprehensive YAML-first backend runtime platform that combines workflow orchestration, API execution, and business process management. It provides a secure, controlled environment for executing business logic defined in YAML files.
 
 ## 🚀 Features
 
